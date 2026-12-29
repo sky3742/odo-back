@@ -1,8 +1,8 @@
 "use client";
 
-import { signInWithPasscode } from "@/app/actions/auth";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
+import { signInWithPasscode } from "@/app/actions/auth";
 
 export const PasscodeForm = () => {
   const router = useRouter();

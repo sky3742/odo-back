@@ -1,5 +1,5 @@
-import { getSession } from "@/app/actions/auth";
 import { redirect } from "next/navigation";
+import { getSession } from "@/app/actions/auth";
 import { PasscodeForm } from "@/components/auth/PasscodeForm";
 
 export default async function LoginPage() {

@@ -1,8 +1,8 @@
 "use client";
 
-import { signOut } from "@/app/actions/auth";
-import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { signOut } from "@/app/actions/auth";
 
 export const SignOutButton = () => {
   const router = useRouter();

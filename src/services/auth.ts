@@ -1,8 +1,8 @@
+import { eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { createDb } from "@/db";
 import { account, user } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { headers } from "next/headers";
 
 let bootstrapPromise: Promise<void> | null = null;
 

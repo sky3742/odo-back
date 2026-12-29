@@ -1,6 +1,6 @@
-import { TIERS } from "@/services/car";
 import { cn } from "@/lib/cn";
 import type { Submission } from "@/schemas/car";
+import { TIERS } from "@/services/car";
 
 const tierColors = [
   "bg-emerald-50 text-emerald-700 border-emerald-200",

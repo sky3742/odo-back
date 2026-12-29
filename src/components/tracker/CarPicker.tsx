@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { CarFront, ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import Modal from "@/components/tracker/Modal";
 import { cn } from "@/lib/cn";
 import type { Car } from "@/schemas/car";
@@ -32,6 +32,7 @@ export default function CarPicker({
   return (
     <>
       <button
+        type="button"
         data-testid="car-picker-trigger"
         onClick={() => setOpen(true)}
         className="mb-4 flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-3.5 py-3 text-left transition-colors hover:border-gray-300"
@@ -60,6 +61,7 @@ export default function CarPicker({
                 )}
               >
                 <button
+                  type="button"
                   onClick={() => select(item.id)}
                   className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 text-left"
                 >
@@ -73,6 +75,7 @@ export default function CarPicker({
                   <span className="truncate text-sm font-semibold">{item.identifier}</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     onEdit(item);
                     setOpen(false);
@@ -83,6 +86,7 @@ export default function CarPicker({
                   <Pencil size={14} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => onDelete(item.id)}
                   title="Delete car"
                   className="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-500"
@@ -93,6 +97,7 @@ export default function CarPicker({
             ))}
           </div>
           <button
+            type="button"
             onClick={() => {
               onAdd();
               setOpen(false);

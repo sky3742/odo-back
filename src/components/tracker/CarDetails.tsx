@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { CalendarDays, Fuel } from "lucide-react";
-import { getStats, nextDate } from "@/services/car";
-import { today, formatDate } from "@/utils/date";
-import type { Car } from "@/schemas/car";
+import { useState } from "react";
 import Stats from "@/components/tracker/Stats";
 import SubmissionHistory from "@/components/tracker/SubmissionHistory";
 import SubmissionModal from "@/components/tracker/SubmissionModal";
 import TierLimits from "@/components/tracker/TierLimits";
+import type { Car } from "@/schemas/car";
+import { getStats, nextDate } from "@/services/car";
+import { formatDate, today } from "@/utils/date";
 
 export default function CarDetails({
   car,
@@ -68,6 +68,7 @@ export default function CarDetails({
           )}
         </div>
         <button
+          type="button"
           onClick={() => setSubmissionModalOpen(true)}
           disabled={tooEarly}
           className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 active:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-emerald-600"

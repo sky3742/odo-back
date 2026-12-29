@@ -1,6 +1,6 @@
+import { eq } from "drizzle-orm";
 import { createDb } from "@/db";
 import { rateLimit } from "@/db/schema";
-import { eq } from "drizzle-orm";
 
 async function getEntry(key: string) {
   const db = createDb();

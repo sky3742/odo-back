@@ -24,7 +24,7 @@ OdoBack helps you monitor your odometer readings and calculate your Etiqa cashba
 - **Database:** Drizzle ORM + libSQL (Turso)
 - **Validation:** Zod
 - **Testing:** Vitest (unit), Playwright (e2e)
-- **Formatting:** Prettier, Husky, lint-staged, commitlint
+- **Formatting:** Biome, Husky, lint-staged
 - **Package Manager:** pnpm
 
 ## Getting Started

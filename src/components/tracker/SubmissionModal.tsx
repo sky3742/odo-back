@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Modal from "@/components/tracker/Modal";
-import { nextDate } from "@/services/car";
-import { today, formatDate } from "@/utils/date";
 import type { Submission } from "@/schemas/car";
+import { nextDate } from "@/services/car";
+import { formatDate, today } from "@/utils/date";
 
 export default function SubmissionModal({
   last,
@@ -43,6 +43,7 @@ export default function SubmissionModal({
         <label className="block text-sm font-medium text-gray-700">
           Odometer reading (km)
           <input
+            // biome-ignore lint/a11y/noAutofocus: focus the input when the modal opens
             autoFocus
             type="number"
             min="0"
@@ -61,7 +62,10 @@ export default function SubmissionModal({
             Must be higher than {last.odometer.toLocaleString()} km.
           </p>
         )}
-        <button className="w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:bg-emerald-800">
+        <button
+          type="submit"
+          className="w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:bg-emerald-800"
+        >
           Save reading
         </button>
       </form>

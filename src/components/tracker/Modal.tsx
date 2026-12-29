@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { X } from "lucide-react";
+import type { ReactNode } from "react";
 
 export default function Modal({
   title,
@@ -11,6 +11,7 @@ export default function Modal({
   children: ReactNode;
 }) {
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: backdrop click closes the modal
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
@@ -19,6 +20,7 @@ export default function Modal({
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-lg font-bold tracking-tight">{title}</h2>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close"
             className="-mr-2 rounded-full p-2 hover:bg-gray-100"

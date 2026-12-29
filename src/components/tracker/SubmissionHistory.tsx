@@ -1,8 +1,8 @@
 import { Trash2 } from "lucide-react";
-import { getStats } from "@/services/car";
-import { formatDate } from "@/utils/date";
 import { cn } from "@/lib/cn";
 import type { Car } from "@/schemas/car";
+import { getStats } from "@/services/car";
+import { formatDate } from "@/utils/date";
 
 export default function SubmissionHistory({
   car,
@@ -46,6 +46,7 @@ export default function SubmissionHistory({
                 )}
               </div>
               <button
+                type="button"
                 onClick={() => onDelete(entry.id)}
                 title="Delete submission"
                 className="shrink-0 rounded-lg p-2 text-gray-300 transition-colors hover:bg-red-50 hover:text-red-400"

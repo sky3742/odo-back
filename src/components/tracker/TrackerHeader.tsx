@@ -1,5 +1,5 @@
-import { SignOutButton } from "@/components/auth/SignOutButton";
 import { Gauge } from "lucide-react";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 
 export default function TrackerHeader() {
   return (

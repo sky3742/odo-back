@@ -9,7 +9,7 @@ import {
   getCarsAction,
   renameCarAction,
 } from "@/app/actions/cars";
-import { type Car } from "@/schemas/car";
+import type { Car } from "@/schemas/car";
 
 export function useCars() {
   const [cars, setCars] = useState<Car[]>([]);

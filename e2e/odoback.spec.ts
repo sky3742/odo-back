@@ -1,9 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+function env(name: string) {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is required for e2e tests`);
+  return value;
+}
+
+const passcode = env("AUTH_PASSCODE");
+
 async function resetPage(page: import("@playwright/test").Page) {
   await page.goto("/");
   if (new URL(page.url()).pathname === "/login") {
-    await page.getByLabel("Passcode").fill(process.env.AUTH_PASSCODE!);
+    await page.getByLabel("Passcode").fill(passcode);
     await page.getByRole("button", { name: "Sign in" }).click();
     await page.waitForURL("/");
   }
