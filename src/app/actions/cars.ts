@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { carsSchema } from "@/schemas/car";
+import { requireSession } from "@/services/auth";
 import { nextDate } from "@/services/car";
 import {
   insertCar,
@@ -22,21 +23,26 @@ const submissionInputSchema = z.object({
 const result = (value: unknown) => carsSchema.parse(value);
 
 export async function getCarsAction() {
+  await requireSession();
   return result(await listCars());
 }
 export async function createCarAction(identifier: string) {
+  await requireSession();
   await insertCar(crypto.randomUUID(), identifierSchema.parse(identifier));
   return result(await listCars());
 }
 export async function renameCarAction(id: string, identifier: string) {
+  await requireSession();
   await updateCar(idSchema.parse(id), identifierSchema.parse(identifier));
   return result(await listCars());
 }
 export async function deleteCarAction(id: string) {
+  await requireSession();
   await removeCar(idSchema.parse(id));
   return result(await listCars());
 }
 export async function createSubmissionAction(input: unknown) {
+  await requireSession();
   const parsed = submissionInputSchema.parse(input);
   const car = (await listCars()).find((item) => item.id === parsed.carId);
   const last = car?.submissions.at(-1);
@@ -47,6 +53,7 @@ export async function createSubmissionAction(input: unknown) {
   return result(await listCars());
 }
 export async function deleteSubmissionAction(input: unknown) {
+  await requireSession();
   const parsed = z.object({ id: idSchema, carId: idSchema }).parse(input);
   await removeSubmission(parsed.id, parsed.carId);
   return result(await listCars());
