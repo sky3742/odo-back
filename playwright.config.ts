@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
+process.loadEnvFile();
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30000,
@@ -10,10 +12,9 @@ export default defineConfig({
   workers: 1,
   reporter: "html",
   use: { baseURL: "http://localhost:3000", trace: "on-first-retry" },
-  globalSetup: "./e2e/global-setup.ts",
   webServer: {
-    command: "pnpm start",
-    url: "http://localhost:3000",
+    command: "rm -f data/e2e.db && pnpm db:push && pnpm start",
+    url: "http://localhost:3000/login",
     reuseExistingServer: false,
     env: { ...process.env, TURSO_DATABASE_URL: "file:./data/e2e.db" },
   },

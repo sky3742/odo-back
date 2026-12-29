@@ -2,7 +2,16 @@ import { expect, test } from "@playwright/test";
 
 async function resetPage(page: import("@playwright/test").Page) {
   await page.goto("/");
-  await page.waitForLoadState("networkidle");
+  if (new URL(page.url()).pathname === "/login") {
+    await page.getByLabel("Passcode").fill(process.env.AUTH_PASSCODE!);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("/");
+  }
+
+  const carsLoaded = page.waitForResponse((response) => response.request().method() === "POST");
+  await page.goto("/");
+  await carsLoaded;
+
   const trigger = page.getByTestId("car-picker-trigger");
   if ((await trigger.count()) > 0) {
     await trigger.click();
@@ -12,7 +21,9 @@ async function resetPage(page: import("@playwright/test").Page) {
       await page.waitForTimeout(300);
     }
   }
-  await expect(page.getByRole("button", { name: "Add your first car" })).toBeVisible({ timeout: 5000 });
+  await expect(page.getByRole("button", { name: "Add your first car" })).toBeVisible({
+    timeout: 5000,
+  });
 }
 
 test("user can add a car and edit its identifier", async ({ page }) => {
