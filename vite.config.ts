@@ -12,7 +12,8 @@ try {
 }
 
 // Vercel sets VERCEL=1 during builds; local builds and e2e use adapter-node.
-const adapter = process.env.VERCEL ? adapterVercel() : adapterNode();
+// Functions run in Tokyo to stay close to the Turso database (AWS ap-northeast-1).
+const adapter = process.env.VERCEL ? adapterVercel({ regions: ["hnd1"] }) : adapterNode();
 
 export default defineConfig({
   plugins: [
