@@ -5,6 +5,13 @@ export function useCars(initial: Car[]) {
   let cars = $state(initial);
   let selectedId = $state<string | null>(initial[0]?.id ?? null);
 
+  function sync(items: Car[]) {
+    cars = items;
+    if (!selectedId || !items.some((item) => item.id === selectedId)) {
+      selectedId = items[0]?.id ?? null;
+    }
+  }
+
   function deleteCar(id: string) {
     return runAction<{ cars: Car[] }>("deleteCar", { id })
       .then(({ cars: items }) => {
@@ -53,6 +60,7 @@ export function useCars(initial: Car[]) {
     select: (id: string) => {
       selectedId = id;
     },
+    sync,
     deleteCar,
     deleteSubmission,
     addCar,

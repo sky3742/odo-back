@@ -7,6 +7,11 @@
 
   let { cars: initialCars }: { cars: Car[] } = $props();
   const garage = useCars(untrack(() => initialCars));
+
+  $effect(() => {
+    const items = initialCars;
+    untrack(() => garage.sync(items));
+  });
 </script>
 
 <main class="shell fade">

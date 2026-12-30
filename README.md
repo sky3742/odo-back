@@ -52,7 +52,7 @@ On Vercel, the build automatically uses adapter-vercel (`VERCEL=1`), so `ORIGIN`
 
 ## PWA
 
-The app ships a web app manifest and a service worker. Content-hashed JS/CSS assets under `/_app/immutable/` are cached on first use; each build embeds its version in the service worker registration and old caches are removed on activation.
+The app ships a web app manifest and a service worker. Content-hashed JS/CSS assets under `/_app/immutable/` are cached on first use. The last authenticated `/` page is served immediately and refreshed in the background, then live data is fetched. Mutations and sign-out clear the cached page; each build embeds its version in the service worker registration and old caches are removed on activation.
 
 ## Database
 
