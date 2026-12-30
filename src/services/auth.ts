@@ -1,8 +1,9 @@
+import { error } from "@sveltejs/kit";
 import { eq } from "drizzle-orm";
-import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { createDb } from "@/db";
 import { account, user } from "@/db/schema";
+import { getRequestEvent } from "$app/server";
 
 let bootstrapPromise: Promise<void> | null = null;
 
@@ -56,9 +57,9 @@ export async function ensureAdminUser() {
         createdAt: now,
         updatedAt: now,
       });
-    } catch (error) {
+    } catch (cause) {
       bootstrapPromise = null;
-      throw error;
+      throw cause;
     }
   })();
 
@@ -68,12 +69,12 @@ export async function ensureAdminUser() {
 export async function getSession() {
   await ensureAdminUser();
   return auth.api.getSession({
-    headers: await headers(),
+    headers: getRequestEvent().request.headers,
   });
 }
 
 export async function requireSession() {
   const session = await getSession();
-  if (!session) throw new Error("Unauthorized");
+  if (!session) error(401, "Unauthorized");
   return session;
 }

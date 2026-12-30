@@ -2,11 +2,11 @@
 
 ## Stack
 
-- Next.js 16+ (App Router, SSR mode)
+- SvelteKit 3 + Svelte 5 (runes, SSR)
 - TypeScript (strict)
 - Tailwind CSS
 - tailwind-merge
-- React Hook Form + Zod
+- Zod
 - BetterAuth
 - Drizzle ORM
 - pnpm
@@ -19,19 +19,20 @@
 
 ```
 /src
-  /app
-    /(auth)                    # Auth routes (login, register, etc.)
-    /(main)                    # Main app routes
-    /actions                   # Server actions (thin entry points)
+  /routes
+    /login                     # Auth route (page, load, action)
+    /+page.svelte              # Main page
+    /+page.server.ts           # Server load and form actions
   /components
     /shared                    # Reusable UI (Button, Input, Card)
     /[feature]                 # Feature-specific components
-  /hooks                       # Client-side state logic (forms, optimistic updates)
+  /hooks                       # Client-side state logic (*.svelte.ts)
   /services                    # Business logic (validation, authorization, transforms)
   /repositories                # Data access layer (Drizzle queries)
   /schemas                     # Zod validation schemas
   /auth                        # BetterAuth configuration
   /db                          # Drizzle schema + migrations
+  /lib                         # Shared helpers (cn, action runner)
   /utils                       # Pure helper functions
   /types                       # Shared TypeScript type definitions
 ```
@@ -42,8 +43,8 @@
 
 ```
 Component
-  ↓ (calls)
-Server Action (entry point)
+  ↓ (submits to)
+Route Action or Load (entry point)
   ↓ (delegates to)
 Service (business logic)
   ↓ (queries via)
@@ -57,8 +58,8 @@ Database (Drizzle)
 | Layer           | Responsibility                            | Server/Client |
 | --------------- | ----------------------------------------- | ------------- |
 | `/components`   | UI rendering, event handlers              | Client        |
-| `/hooks`        | Client-side state (forms, optimistic)     | Client        |
-| `/app/actions`  | Thin entry points, input validation       | Server        |
+| `/hooks`        | Client-side state (runes)                 | Client        |
+| `/routes`       | Loads, form actions, input validation     | Server        |
 | `/services`     | Business logic, authorization, transforms | Server        |
 | `/repositories` | Data access (Drizzle queries)             | Server        |
 | `/schemas`      | Zod validation schemas                    | Both          |
@@ -71,32 +72,35 @@ Database (Drizzle)
 ### 1. Server-First Pattern
 
 ```
-Component → Server Action → Service → Repository → Database
+Component → Route Action → Service → Repository → Database
 ```
 
-- Components call server actions, never directly call services or repositories
-- Server actions are thin: validate input, call service, return result
+- Components call route actions (`+page.server.ts`) for mutations, never services or repositories directly
+- Route actions are thin: validate input, call service, return result
 - Services contain business logic, no direct database access
 - Repositories contain Drizzle queries, no business logic
 
-### 2. Server Actions = Entry Points
+### 2. Route Actions = Entry Points
 
-Server actions handle input validation and delegate to services.
+Form actions handle input validation and delegate to services.
 
 ```typescript
-// app/actions/user.ts
-"use server";
-
+// routes/user/+page.server.ts
+import { fail } from "@sveltejs/kit";
 import { createUser } from "@/services/user";
 import { createUserSchema } from "@/schemas/user";
 
-export const createUserAction = async (data: unknown) => {
-  const parsed = createUserSchema.parse(data);
-  return createUser(parsed);
+export const actions = {
+  createUser: async ({ request }) => {
+    const data = await request.formData();
+    const parsed = createUserSchema.safeParse(Object.fromEntries(data));
+    if (!parsed.success) return fail(400, { error: "Invalid input" });
+    return createUser(parsed.data);
+  },
 };
 ```
 
-**Rule:** Server actions are thin. No business logic here — just validation and delegation.
+**Rule:** Route actions are thin. No business logic here — just validation and delegation.
 
 ### 3. Service Layer = Business Logic
 
@@ -145,65 +149,60 @@ export const insertUser = async (data: typeof users.$inferInsert) => {
 
 ### 5. Component Layer = UI Only
 
-Components handle rendering and user interaction. They call server actions for mutations and use hooks for client-side state.
+Components handle rendering and user interaction. They submit forms to route actions and use hooks for client-side state.
 
-```typescript
-// components/user/CreateUserForm.tsx
-"use client";
+```svelte
+<!-- components/user/CreateUserForm.svelte -->
+<script lang="ts">
+  import { enhance } from "$app/forms";
 
-import { useAction } from "next-safe-action";
-import { createUserAction } from "@/app/actions/user";
+  let isPending = $state(false);
+</script>
 
-export function CreateUserForm() {
-  const { execute, isPending } = useAction(createUserAction);
-
-  const handleSubmit = (data: FormData) => {
-    execute(Object.fromEntries(data));
-  };
-
-  return (
-    <form action={handleSubmit}>
-      {/* form fields */}
-      <button type="submit" disabled={isPending}>Create</button>
-    </form>
-  );
-}
+<form
+  method="POST"
+  {@attach enhance(() => {
+    isPending = true;
+    return async ({ update }) => {
+      try {
+        await update();
+      } finally {
+        isPending = false;
+      }
+    };
+  })}
+>
+  <button type="submit" disabled={isPending}>Create</button>
+</form>
 ```
 
 **Rule:** Components never import from `/services` or `/repositories`.
 
 ### 6. Hooks Layer = Client-Side State
 
-Hooks manage client-side state that doesn't belong in server actions: form state, optimistic updates, UI state.
+Hooks manage client-side state that doesn't belong in route loads: form state, optimistic updates, UI state.
 
 ```typescript
-// hooks/useOptimisticTodos.ts
-"use client";
-
-import { useOptimistic } from "react";
-
+// hooks/useOptimisticTodos.svelte.ts
 export const useOptimisticTodos = (initial: Todo[]) => {
-  const [optimistic, addOptimistic] = useOptimistic(initial, (state, newTodo: Todo) => [
-    ...state,
-    newTodo,
-  ]);
+  let todos = $state(initial);
 
-  return { optimistic, addOptimistic };
+  return {
+    get todos() {
+      return todos;
+    },
+    add: (todo: Todo) => {
+      todos = [...todos, todo];
+    },
+  };
 };
 ```
 
-**Rule:** Hooks are for client-side concerns only. Server state goes through server actions → services.
+**Rule:** Hooks are for client-side concerns only. Server state goes through route actions → services.
 
 ### 7. Schema Layer = Validation
 
-Schemas define validation rules used by both server actions and client forms.
-
-```
-/schemas
-  user.ts              # User-related schemas
-  product.ts           # Product-related schemas
-  index.ts             # Re-exports
-```
+Schemas define validation rules used by both route actions and client forms.
 
 ```typescript
 // schemas/user.ts
@@ -217,22 +216,22 @@ export const createUserSchema = z.object({
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 ```
 
-**Rule:** Export both schema and inferred type. Server actions use schema for validation, components use type for form handling.
+**Rule:** Export both schema and inferred type. Route actions use schema for validation, components use type for form handling.
 
 ---
 
 ## Naming Conventions
 
-| Item             | Convention                   | Example                 |
-| ---------------- | ---------------------------- | ----------------------- |
-| Components       | PascalCase                   | `CreateUserForm.tsx`    |
-| Hook files       | camelCase, `use` prefix      | `useOptimisticTodos.ts` |
-| Service files    | camelCase, singular resource | `user.ts`               |
-| Repository files | camelCase, plural resource   | `users.ts`              |
-| Schema files     | camelCase, resource name     | `user.ts`               |
-| Action files     | camelCase, verb + resource   | `createUser.ts`         |
-| Type files       | camelCase                    | `user.ts`               |
-| Utility files    | camelCase                    | `formatCurrency.ts`     |
+| Item             | Convention                   | Example                        |
+| ---------------- | ---------------------------- | ------------------------------ |
+| Components       | PascalCase                   | `CreateUserForm.svelte`        |
+| Hook files       | camelCase, `use` prefix      | `useOptimisticTodos.svelte.ts` |
+| Service files    | camelCase, singular resource | `user.ts`                      |
+| Repository files | camelCase, plural resource   | `users.ts`                     |
+| Schema files     | camelCase, resource name     | `user.ts`                      |
+| Action files     | camelCase, verb + resource   | `createUser.ts`                |
+| Type files       | camelCase                    | `user.ts`                      |
+| Utility files    | camelCase                    | `formatCurrency.ts`            |
 
 ---
 
@@ -240,7 +239,7 @@ export type CreateUserInput = z.infer<typeof createUserSchema>;
 
 - Strict mode, no `any`, no `unknown` escape hatches
 - Use `import type` for type-only imports
-- Props: `type FooProps = { ... }` at top of file
+- Props: destructure `$props()` with inline types
 - Interfaces for data shapes, type aliases for props/unions
 - Path alias `@/*` → `./src/*`
 - Export types from `/types` or co-located in schema files
@@ -251,7 +250,7 @@ export type CreateUserInput = z.infer<typeof createUserSchema>;
 
 ```typescript
 // 1. External packages
-import { useState } from "react";
+import { onMount } from "svelte";
 import { eq } from "drizzle-orm";
 
 // 2. @/ alias imports
@@ -259,7 +258,7 @@ import { db } from "@/db";
 import { createUserSchema } from "@/schemas/user";
 
 // 3. Relative imports
-import { Button } from "./Button";
+import Button from "./Button.svelte";
 ```
 
 ---
@@ -282,8 +281,8 @@ import { Button } from "./Button";
 2. Create `/schemas/product.ts` — Zod validation
 3. Create `/repositories/products.ts` — data access
 4. Create `/services/product.ts` — business logic
-5. Create `/app/actions/product.ts` — server actions
-6. Create `/components/products/` — UI components
+5. Add `load`/`actions` in `/routes/+page.server.ts`
+6. Create `/components/products/*.svelte` — UI components
 7. Run `pnpm db:generate` to update migrations
 
 ---
@@ -293,20 +292,10 @@ import { Button } from "./Button";
 This file defines conventions. For edge cases:
 
 1. **Domain logic** — complex business rules go in `/services`, document in code comments
-2. **State management** — server state via server actions, UI state via hooks, local state via useState
-3. **Error boundaries** — add as needed per page
+2. **State management** — server state via loads/actions, UI state via runes hooks, local state via `$state`
+3. **Error boundaries** — add `+error.svelte` as needed per route
 4. **Performance** — memoization, code splitting per use case
 5. **Accessibility** — follow WCAG basics, add ARIA as needed
 6. **Migration** — when refactoring, keep old + new parallel until tests pass
 
 **Rule of thumb:** If you're unsure, check existing code in the same directory. Conventions are enforced by example, not by exhaustive documentation.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->

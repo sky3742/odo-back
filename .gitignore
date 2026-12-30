@@ -1,8 +1,14 @@
 node_modules/
-.next/
+.svelte-kit/
+build/
+.vercel/
 .pnpm-store/
 .env
-.env.local
+.env.*
+!.env.example
 data/*.db
+data/*.db-*
+*.tsbuildinfo
+.DS_Store
 playwright-report/
 test-results/

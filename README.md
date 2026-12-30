@@ -15,10 +15,11 @@ OdoBack helps you monitor your odometer readings and calculate your Etiqa cashba
 - Submission history with per-row deletion
 - Car name editing
 - Local persistence via Drizzle + libSQL (SQLite locally, Turso in production)
+- Installable PWA with cached static assets
 
 ## Tech Stack
 
-- **Framework:** Next.js 16+ (App Router, SSR)
+- **Framework:** SvelteKit 3 + Svelte 5 (SSR)
 - **Language:** TypeScript (strict)
 - **Styling:** Tailwind CSS
 - **Database:** Drizzle ORM + libSQL (Turso)
@@ -38,6 +39,21 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Production
+
+```bash
+pnpm build
+pnpm start
+```
+
+Local builds use adapter-node and load `.env` automatically. Set `ORIGIN` to the local URL so adapter-node knows the request origin.
+
+On Vercel, the build automatically uses adapter-vercel (`VERCEL=1`), so `ORIGIN` is not needed. Set `TURSO_DATABASE_URL` to a remote Turso URL and configure the Auth variables in the Vercel project settings; local SQLite files do not persist on serverless functions.
+
+## PWA
+
+The app ships a web app manifest and a service worker. Content-hashed JS/CSS assets under `/_app/immutable/` are cached on first use; each build embeds its version in the service worker registration and old caches are removed on activation.
+
 ## Database
 
 Uses Turso/libSQL. Local dev defaults to `file:./data/odoback.db`. Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env` for production.
@@ -52,6 +68,7 @@ pnpm db:studio   # open Drizzle Studio
 ## Testing
 
 ```bash
+pnpm check       # svelte-check
 pnpm test        # unit tests
 pnpm test:e2e    # e2e tests (builds first)
 ```
@@ -73,16 +90,17 @@ Submissions must be at least 10 days apart. Annual mileage must not exceed 15,00
 
 ```
 src/
-  app/            # Next.js routes and server actions
-  components/     # UI components
+  routes/         # SvelteKit pages, loads and form actions
+  components/     # Svelte UI components
   db/             # Drizzle schema and adapter
   hooks/          # Client-side state
-  lib/            # Shared utilities (cn)
+  lib/            # Shared utilities (cn, action helper)
   repositories/   # Data access layer
   schemas/        # Zod validation
   services/       # Business logic
   utils/          # Helper functions
   __tests__/      # Unit tests
+static/           # PWA manifest, icons and service worker
 e2e/              # Playwright tests
 ```
 

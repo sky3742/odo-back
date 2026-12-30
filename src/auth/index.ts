@@ -1,8 +1,9 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { nextCookies } from "better-auth/next-js";
+import { sveltekitCookies } from "better-auth/svelte-kit";
 import { createDb } from "@/db";
 import * as schema from "@/db/schema";
+import { getRequestEvent } from "$app/server";
 
 const secret = process.env.BETTER_AUTH_SECRET;
 
@@ -26,5 +27,5 @@ export const auth = betterAuth({
     disableSignUp: true,
     minPasswordLength: 12,
   },
-  plugins: [nextCookies()],
+  plugins: [sveltekitCookies(getRequestEvent)],
 });

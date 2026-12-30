@@ -16,7 +16,11 @@ export default defineConfig({
     command: "rm -f data/e2e.db && pnpm db:push && pnpm start",
     url: "http://localhost:3000/login",
     reuseExistingServer: false,
-    env: { ...process.env, TURSO_DATABASE_URL: "file:./data/e2e.db" },
+    env: {
+      ...process.env,
+      TURSO_DATABASE_URL: "file:./data/e2e.db",
+      ORIGIN: "http://localhost:3000",
+    },
   },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
 });

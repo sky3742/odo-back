@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 function env(name: string) {
   const value = process.env[name];
@@ -8,7 +8,7 @@ function env(name: string) {
 
 const passcode = env("AUTH_PASSCODE");
 
-async function resetPage(page: import("@playwright/test").Page) {
+async function resetPage(page: Page) {
   await page.goto("/");
   if (new URL(page.url()).pathname === "/login") {
     await page.getByLabel("Passcode").fill(passcode);
@@ -16,22 +16,20 @@ async function resetPage(page: import("@playwright/test").Page) {
     await page.waitForURL("/");
   }
 
-  const carsLoaded = page.waitForResponse((response) => response.request().method() === "POST");
-  await page.goto("/");
-  await carsLoaded;
-
   const trigger = page.getByTestId("car-picker-trigger");
+  const emptyButton = page.getByRole("button", { name: "Add your first car" });
+  await expect(trigger.or(emptyButton)).toBeVisible({ timeout: 5000 });
+
   if ((await trigger.count()) > 0) {
     await trigger.click();
     await page.getByRole("heading", { name: "Your cars" }).waitFor();
     while ((await page.getByTestId("car-row").count()) > 0) {
+      const before = await page.getByTestId("car-row").count();
       await page.getByTestId("car-row").first().getByTitle("Delete car").click();
-      await page.waitForTimeout(300);
+      await expect(page.getByTestId("car-row")).toHaveCount(before - 1);
     }
   }
-  await expect(page.getByRole("button", { name: "Add your first car" })).toBeVisible({
-    timeout: 5000,
-  });
+  await expect(emptyButton).toBeVisible({ timeout: 5000 });
 }
 
 test("user can add a car and edit its identifier", async ({ page }) => {
